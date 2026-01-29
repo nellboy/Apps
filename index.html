@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prowl Tracker</title>
+<style>
+body { font-family: -apple-system; margin: 20px; }
+input, button { padding: 10px; width: 100%; margin-top: 5px; }
+canvas { margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<h2>Prowl Tracker</h2>
+
+<input id="name" placeholder="Name">
+<input id="weight" type="number" placeholder="Weight (kg)">
+<input id="week" type="number" placeholder="Week">
+
+<button onclick="add()">Add</button>
+
+<canvas id="chart"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let data = JSON.parse(localStorage.getItem("prowls") || "[]");
+
+function add() {
+  const name = document.getElementById("name").value;
+  const weight = parseFloat(document.getElementById("weight").value);
+  const week = parseInt(document.getElementById("week").value);
+
+  if (!name || !weight || !week) return;
+
+  data.push({ name, weight, week });
+  localStorage.setItem("prowls", JSON.stringify(data));
+  draw();
+}
+
+function draw() {
+  const ctx = document.getElementById("chart").getContext("2d");
+  if (window.c) window.c.destroy();
+
+  const names = [...new Set(data.map(d => d.name))];
+  const weeks = [...new Set(data.map(d => d.week))].sort((a,b)=>a-b);
+
+  window.c = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: weeks,
+      datasets: names.map(n => ({
+        label: n,
+        data: weeks.map(w =>
+          (data.find(d => d.name===n && d.week===w) || {}).weight
+        ),
+        fill: false
+      }))
+    }
+  });
+}
+
+draw();
+</script>
+</body>
+</html>
